@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000'><rect width='1000' height='1000' rx='200' fill='%23080E04'/><path d='M543,832l-25-19c-24-18-53-30-83-33c-52-5-105,15-140,54L172,970L56,865l122-136c57-64,56-162-3-224l-21-23l86-96l25,22c26,22,57,36,91,39c48,5,96-11,131-45l23-22l96,86l-19,25c-52,68-44,163,18,221l24,23L543,832Z' fill='%23c6ff00'/><path d='M1000,227v773H669V368c-14-14-22-22-37-37H0V0h773C862,89,912,139,1000,227Z' fill='%23c6ff00'/></svg>" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>MOKEE — Your Crypto Fail-Safe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.getRegistrations().then(function(r){for(var x of r)x.unregister()});
+  if('caches' in window)caches.keys().then(function(n){for(var x of n)caches.delete(x)});
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.9.0/dist/ethers.umd.min.js?v=3"></script>
+<style>
+/* ═══════════════════════════════════════
+   BRAND TOKENS — matches mokee.app exactly
+═══════════════════════════════════════ */
+:root{
+  --f:#080E04;--d1:#0D1A06;--d2:#0B1505;--d3:#080D03;--d4:#050800;
+  --card:rgba(13,26,6,.8);--c2:rgba(8,16,3,.92);
+  --mint:#C8FF00;--mb:rgba(200,255,0,.15);--ms:rgba(200,255,0,.07);--mg:rgba(200,255,0,.1);
+  --iv:#EFFFCC;--b1:rgba(239,255,204,.72);--b2:rgba(239,255,204,.48);--b3:rgba(239,255,204,.28);
+  --e1:rgba(239,255,204,.06);--e2:rgba(239,255,204,.11);--e3:rgba(239,255,204,.18);
+  --red:#EF6060;--red-bg:rgba(239,96,96,.07);--red-bd:rgba(239,96,96,.22);
+  --green:#52D68A;--green-bg:rgba(82,214,138,.07);--green-bd:rgba(82,214,138,.22);
+  --amber:#FFA94D;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{
+  font-family:'Inter',sans-serif;background:var(--f);color:var(--iv);
+  -webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden;max-width:100vw;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.022;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:160px;
+}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input,select{font-family:inherit}
+
+/* ═══════════════════════════════════════
+   NAV
+═══════════════════════════════════════ */
+#nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  height:60px;padding:0 20px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(5,10,2,.97);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--e1);
+}
+.nav-logo{display:flex;align-items:center;gap:9px;text-decoration:none}
+.nav-name{font-weight:800;font-size:15px;letter-spacing:.07em;color:var(--iv)}
+.nav-right{display:flex;align-items:center;gap:8px}
+#chainSelect{
+  background:var(--d1);border:1px solid var(--e2);color:var(--b2);
+  font-size:11px;font-weight:500;font-family:'DM Mono',monospace;letter-spacing:.06em;
+  padding:6px 10px;border-radius:100px;cursor:pointer;
+  outline:none;appearance:none;-webkit-appearance:none;display:none;
+}
+#chainSelect:focus{border-color:var(--mb)}
+#walletPill{
+  display:none;font-family:'DM Mono',monospace;font-size:11px;font-weight:500;
+  padding:6px 12px;border-radius:100px;letter-spacing:.04em;
+  background:var(--ms);border:1px solid var(--mb);color:var(--mint);white-space:nowrap;
+}
+#navConnectBtn{
+  padding:8px 16px;background:var(--mint);color:var(--f);
+  font-size:12px;font-weight:700;font-family:'Inter',sans-serif;
+  border-radius:100px;transition:opacity .15s;white-space:nowrap;
+}
+#navConnectBtn:hover{opacity:.88}
+#navConnectBtn:disabled{opacity:.5;cursor:not-allowed}
+
+/* ═══════════════════════════════════════
+   MAIN WRAPPER
+═══════════════════════════════════════ */
+main{padding:72px 16px 60px;max-width:540px;margin:0 auto;min-height:100vh}
+
+/* ═══════════════════════════════════════
+   GLOBAL NOTIFICATION (top of screen)
+═══════════════════════════════════════ */
+#notifGlobal{
+  position:fixed;top:68px;left:50%;transform:translateX(-50%);
+  max-width:400px;width:calc(100% - 32px);z-index:400;
+  display:none;padding:12px 16px;border-radius:10px;
+  font-size:13px;line-height:1.6;text-align:center;
+}
+
+/* ═══════════════════════════════════════
+   NOTIFICATIONS (inline)
+═══════════════════════════════════════ */
+.notif{
+  padding:12px 16px;border-radius:10px;font-size:13px;
+  margin-bottom:12px;display:none;line-height:1.65;
+  font-weight:500;
+}
+.notif.success{background:var(--green-bg);border:1px solid var(--green-bd);color:var(--green)}
+.notif.error{background:var(--red-bg);border:1px solid var(--red-bd);color:var(--red)}
+.notif.info{background:var(--ms);border:1px solid var(--mb);color:var(--mint)}
+.notif.loading{background:var(--card);border:1px solid var(--e2);color:var(--b2)}
+
+/* ═══════════════════════════════════════
+   WHO SCREEN
+═══════════════════════════════════════ */
+#whoScreen{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:calc(100vh - 72px);padding:32px 0;text-align:center;
+}
+.who-headline{
+  font-weight:800;font-size:clamp(32px,8vw,52px);
+  letter-spacing:-.04em;line-height:.9;color:var(--iv);
+  margin-bottom:16px;
+}
+.who-headline .mint{color:var(--mint)}
+.who-sub{font-size:15px;color:var(--b2);line-height:1.78;max-width:340px;margin:0 auto 44px}
+.who-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:460px}
+.who-card{
+  background:var(--card);border:1px solid var(--e2);border-radius:18px;
+  padding:28px 20px;cursor:pointer;text-align:left;
+  transition:border-color .18s,background .18s,transform .2s cubic-bezier(.16,1,.3,1);
+  position:relative;overflow:hidden;
+}
+.who-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1.5px;
+  background:linear-gradient(90deg,transparent,var(--mb),transparent);
+  opacity:0;transition:opacity .2s;
+}
+.who-card:hover{border-color:var(--mb);background:rgba(13,26,6,.9);transform:translateY(-2px)}
+.who-card:hover::before{opacity:1}
+.who-card:active{transform:translateY(0)}
+.who-card .wc-icon{font-size:28px;margin-bottom:14px;display:block}
+.who-card h3{font-size:15px;font-weight:700;color:var(--iv);margin-bottom:6px;letter-spacing:-.01em}
+.who-card p{font-size:12px;color:var(--b2);line-height:1.65}
+.who-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;background:var(--ms);border:1px solid var(--mb);border-radius:100px;
+  font-family:'DM Mono',monospace;font-size:9px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--mint);margin-bottom:32px;
+}
+.who-tag-dot{width:4px;height:4px;border-radius:50%;background:var(--mint);animation:blink 2s ease infinite}
+
+/* ═══════════════════════════════════════
+   CONNECT SCREEN
+═══════════════════════════════════════ */
+#connectWall{padding:40px 0;text-align:center}
+.connect-icon{font-size:44px;margin-bottom:16px;display:block}
+.connect-h{font-weight:800;font-size:26px;letter-spacing:-.025em;margin-bottom:8px;color:var(--iv)}
+.connect-sub{font-size:14px;color:var(--b2);line-height:1.75;max-width:340px;margin:0 auto 32px}
+.wallet-list{max-width:400px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.wallet-opt{
+  display:flex;align-items:center;gap:14px;
+  background:var(--card);border:1px solid var(--e2);border-radius:14px;
+  padding:14px 16px;cursor:pointer;text-align:left;
+  transition:border-color .18s,background .15s;
+}
+.wallet-opt:hover{border-color:var(--mb);background:rgba(13,26,6,.9)}
+.wallet-opt svg{flex-shrink:0;border-radius:8px}
+.wallet-info{flex:1}
+.wallet-name{font-size:14px;font-weight:700;color:var(--iv);margin-bottom:2px}
+.wallet-sub{font-size:12px;color:var(--b3)}
+.wallet-arrow{font-size:16px;color:var(--e3)}
+.wallet-detected{
+  font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--mint);background:var(--ms);border:1px solid var(--mb);
+  padding:2px 7px;border-radius:100px;display:inline-block;
+}
+.back-link{
+  display:inline-block;margin-top:20px;font-family:'DM Mono',monospace;
+  font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--b3);cursor:pointer;border-bottom:1px solid var(--e2);
+  padding-bottom:1px;transition:color .15s,border-color .15s;
+}
+.back-link:hover{color:var(--iv);border-color:var(--e3)}
+
+/* ═══════════════════════════════════════
+   STATUS BAR (owner)
+═══════════════════════════════════════ */
+#statusBar{
+  background:var(--card);border:1px solid var(--e1);border-radius:14px;
+  padding:14px 18px;margin-bottom:14px;display:none;
+}
+.status-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat .label{
+  font-family:'DM Mono',monospace;font-size:8px;font-weight:500;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--b3);margin-bottom:4px;
+}
+.stat .value{font-size:13px;font-weight:700;color:var(--iv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .value.mint{color:var(--mint)}
+
+/* ═══════════════════════════════════════
+   TABS
+═══════════════════════════════════════ */
+.tabs{
+  display:flex;gap:2px;margin-bottom:14px;
+  background:var(--card);border:1px solid var(--e1);border-radius:12px;padding:4px;
+}
+.tab{
+  flex:1;padding:9px 4px;text-align:center;
+  font-size:11px;font-weight:600;letter-spacing:.01em;
+  color:var(--b3);cursor:pointer;border-radius:9px;
+  transition:all .18s;border:none;background:none;font-family:'Inter',sans-serif;
+}
+.tab:hover{color:var(--b1)}
+.tab.active{background:var(--d1);color:var(--iv);border:1px solid var(--e2)}
+
+/* ═══════════════════════════════════════
+   CARDS
+═══════════════════════════════════════ */
+.card{
+  background:var(--card);border:1px solid var(--e1);
+  border-radius:16px;padding:20px;margin-bottom:12px;
+}
+.card-title{font-size:16px;font-weight:800;letter-spacing:-.015em;color:var(--iv);margin-bottom:4px}
+.card-sub{font-size:13px;color:var(--b2);margin-bottom:18px;line-height:1.6}
+
+/* ═══════════════════════════════════════
+   FORM FIELDS
+═══════════════════════════════════════ */
+.fld{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.fld label{
+  font-family:'DM Mono',monospace;font-size:9px;font-weight:500;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--b3);
+}
+.fld input,.fld select{
+  background:var(--d1);border:1px solid var(--e2);border-radius:10px;
+  padding:12px 14px;font-size:14px;font-weight:500;color:var(--iv);
+  font-family:'Inter',sans-serif;outline:none;
+  transition:border-color .18s;width:100%;
+  -webkit-appearance:none;appearance:none;
+}
+.fld input:focus,.fld select:focus{border-color:var(--mb)}
+.fld input::placeholder{color:var(--e3)}
+.fld select option{background:#0D1A06;color:var(--iv)}
+.fld .hint{font-size:12px;color:var(--b3);line-height:1.65}
+
+/* ═══════════════════════════════════════
+   HEIR ROWS
+═══════════════════════════════════════ */
+.heir-row{display:grid;grid-template-columns:1fr 64px auto;gap:6px;align-items:center;margin-bottom:8px}
+.heir-row input{
+  background:var(--d1);border:1px solid var(--e2);border-radius:10px;
+  padding:10px 12px;font-size:13px;color:var(--iv);font-family:'DM Mono',monospace;
+  outline:none;width:100%;transition:border-color .15s;
+}
+.heir-row input:focus{border-color:var(--mb)}
+.heir-row input::placeholder{color:var(--e2);font-family:'Inter',sans-serif;font-size:12px}
+.heir-row .pct-wrap{display:flex;flex-direction:column;align-items:center}
+.heir-row .pct-label{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.1em;color:var(--b3);margin-bottom:3px}
+.heir-share-input{text-align:center!important}
+.rem-btn{
+  background:transparent;border:1px solid var(--red-bd);color:var(--red);
+  border-radius:10px;padding:10px;cursor:pointer;font-size:12px;
+  white-space:nowrap;transition:border-color .15s,background .15s;min-width:36px;
+}
+.rem-btn:hover{border-color:var(--red);background:var(--red-bg)}
+.add-heir-btn{
+  background:transparent;border:1px dashed var(--e2);color:var(--b3);
+  border-radius:10px;padding:10px 14px;cursor:pointer;font-size:13px;font-weight:600;
+  width:100%;margin-bottom:10px;transition:border-color .15s,color .15s;
+  font-family:'Inter',sans-serif;
+}
+.add-heir-btn:hover{border-color:var(--e3);color:var(--iv)}
+.share-total{
+  font-size:12px;font-weight:700;margin-bottom:12px;
+  padding:8px 12px;border-radius:8px;text-align:center;
+}
+.share-total.ok{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd)}
+.share-total.bad{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd)}
+
+/* ═══════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════ */
+.btn{
+  font-family:'Inter',sans-serif;font-weight:700;font-size:14px;
+  padding:14px;border:none;border-radius:12px;cursor:pointer;
+  width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+  margin-bottom:8px;transition:opacity .15s,transform .1s;
+  letter-spacing:-.01em;
+}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:active:not(:disabled){transform:scale(.99)}
+
+.btn-gold{background:var(--mint);color:var(--f)}
+.btn-gold:hover:not(:disabled){opacity:.9}
+
+.btn-ghost{
+  background:transparent;color:var(--b1);
+  border:1px solid var(--e2);
+}
+.btn-ghost:hover:not(:disabled){border-color:var(--e3);color:var(--iv)}
+
+.btn-green{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd)}
+.btn-green:hover:not(:disabled){background:rgba(82,214,138,.12)}
+
+.btn-red{background:transparent;color:var(--red);border:1px solid var(--red-bd)}
+.btn-red:hover:not(:disabled){background:var(--red-bg)}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* ═══════════════════════════════════════
+   INFO / ALERT BOXES
+═══════════════════════════════════════ */
+.info-box{
+  background:var(--ms);border:1px solid var(--mb);border-radius:12px;
+  padding:12px 16px;font-size:13px;color:var(--b1);line-height:1.72;margin-bottom:14px;
+}
+.info-box strong{color:var(--mint)}
+.warn-box{
+  background:rgba(255,169,77,.06);border:1px solid rgba(255,169,77,.22);border-radius:12px;
+  padding:12px 16px;font-size:13px;color:rgba(255,169,77,.85);line-height:1.72;margin-bottom:14px;
+}
+
+/* ═══════════════════════════════════════
+   CHECK-IN TAB — countdown hero
+═══════════════════════════════════════ */
+.checkin-hero{
+  position:relative;display:flex;flex-direction:column;align-items:center;
+  padding:32px 16px 24px;text-align:center;
+}
+.countdown-ring{position:relative;width:160px;height:160px;margin:0 auto 20px}
+.countdown-ring svg{position:absolute;inset:0;width:100%;height:100%}
+.countdown-num{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.countdown-val{
+  font-weight:800;font-size:clamp(36px,9vw,52px);letter-spacing:-.04em;
+  line-height:1;color:var(--iv);
+}
+.countdown-unit{
+  font-family:'DM Mono',monospace;font-size:9px;font-weight:500;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--b3);margin-top:4px;
+}
+.countdown-label{
+  font-family:'DM Mono',monospace;font-size:10px;font-weight:500;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--b3);margin-bottom:24px;
+}
+#urgencyBanner{
+  background:rgba(239,96,96,.07);border:1px solid var(--red-bd);border-radius:12px;
+  padding:14px 16px;margin-bottom:12px;text-align:center;display:none;
+}
+
+/* ═══════════════════════════════════════
+   PLAN TABLE
+═══════════════════════════════════════ */
+.plan-table{width:100%;border-collapse:collapse}
+.plan-table tr{border-bottom:1px solid var(--e1)}
+.plan-table tr:last-child{border-bottom:none}
+.plan-table td{padding:11px 0;font-size:13px;line-height:1.5}
+.plan-table td:first-child{color:var(--b3);font-weight:500;width:44%}
+.plan-table td:last-child{text-align:right;font-weight:700;color:var(--iv)}
+.plan-table td:last-child.mint{color:var(--mint)}
+
+/* ═══════════════════════════════════════
+   BADGES
+═══════════════════════════════════════ */
+.badge{
+  display:inline-block;font-family:'DM Mono',monospace;font-size:9px;
+  font-weight:500;letter-spacing:.14em;text-transform:uppercase;
+  padding:3px 10px;border-radius:100px;
+}
+.badge-active{background:var(--ms);color:var(--mint);border:1px solid var(--mb)}
+.badge-triggered{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd)}
+
+/* ═══════════════════════════════════════
+   HEIR ITEMS (in plan view)
+═══════════════════════════════════════ */
+.heir-item{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 14px;background:var(--d1);border:1px solid var(--e1);
+  border-radius:10px;margin-bottom:6px;font-size:13px;
+}
+.heir-item .addr{font-family:'DM Mono',monospace;color:var(--b1);font-size:11px}
+.heir-item .pct{font-weight:800;color:var(--mint)}
+
+/* ═══════════════════════════════════════
+   HEIR APP — result cards
+═══════════════════════════════════════ */
+.result-card{
+  background:var(--card);border:1px solid var(--e1);border-radius:16px;
+  padding:36px 20px;text-align:center;margin-bottom:12px;
+}
+.result-card .rc-icon{font-size:40px;display:block;margin-bottom:16px}
+.result-card .rc-title{font-weight:800;font-size:22px;letter-spacing:-.025em;margin-bottom:10px;color:var(--iv)}
+.result-card .rc-body{font-size:13px;color:var(--b2);line-height:1.75;max-width:320px;margin:0 auto 22px}
+.rc-amount{
+  font-weight:800;font-size:28px;letter-spacing:-.035em;
+  color:var(--mint);margin-bottom:24px;display:block;
+}
+.challenge-secs{
+  font-weight:800;font-size:52px;letter-spacing:-.04em;
+  color:var(--mint);line-height:1;margin-bottom:6px;
+}
+.challenge-sub{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--b3)}
+
+/* ═══════════════════════════════════════
+   HEIR STATUS BAR
+═══════════════════════════════════════ */
+#heirStatusBar{
+  background:var(--green-bg);border:1px solid var(--green-bd);
+  border-radius:14px;padding:14px 18px;margin-bottom:16px;
+}
+
+/* ═══════════════════════════════════════
+   MISC
+═══════════════════════════════════════ */
+.spin{
+  display:inline-block;width:13px;height:13px;
+  border:2px solid rgba(239,255,204,.15);border-top-color:var(--iv);
+  border-radius:50%;animation:spin .8s linear infinite;
+}
+.testmode-note{
+  background:var(--ms);border:1px solid var(--mb);border-radius:10px;
+  padding:12px 14px;font-size:12px;color:var(--b1);line-height:1.65;margin-top:10px;
+}
+.testmode-note strong{color:var(--mint)}
+.plan-meta-label{
+  font-family:'DM Mono',monospace;font-size:9px;font-weight:500;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--b3);
+  margin-bottom:10px;margin-top:4px;display:block;
+}
+.section-divider{height:1px;background:var(--e1);margin:16px 0}
+
+/* ═══════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════ */
+footer{text-align:center;padding:24px 16px;border-top:1px solid var(--e1);margin-top:8px}
+footer p{font-family:'DM Mono',monospace;font-size:9px;font-weight:500;letter-spacing:.1em;color:var(--b3);text-transform:uppercase}
+
+/* ═══════════════════════════════════════
+   KEYFRAMES
+═══════════════════════════════════════ */
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.anim-in{animation:fadeIn .3s ease forwards}
+
+/* ═══════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════ */
+@media(max-width:480px){
+  #nav{padding:0 14px}
+  main{padding:64px 12px 48px}
+  .who-cards{grid-template-columns:1fr}
+  .who-card{padding:22px 18px}
+  .status-grid{grid-template-columns:1fr 1fr}
+  .status-grid .stat:last-child{display:none}
+  .two-col{grid-template-columns:1fr}
+  .heir-row{grid-template-columns:1fr 54px 34px;gap:5px}
+  .heir-row input{font-size:12px;padding:9px 10px}
+  .countdown-ring{width:140px;height:140px}
+}
+@media(max-width:360px){
+  .who-headline{font-size:28px}
+  .tabs{gap:1px}
+  .tab{font-size:10px;padding:8px 2px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <a class="nav-logo" href="/" onclick="goHome(event)">
+<svg width="26" height="28" viewBox="0 32 260 288" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;display:block">
+      <path fill="#c6ff00" d="M139.31,241.18l-6-4.56c-5.82-4.42-12.74-7.15-20.02-7.89-12.64-1.28-25.25,3.59-33.73,13.03l-29.56,32.94-28.07-25.34,29.49-32.86c13.76-15.34,13.46-39.05-.68-53.99l-5.18-5.47,20.79-23.17,6.06,5.22c6.21,5.34,13.78,8.6,21.91,9.42,11.61,1.18,23.09-2.74,31.5-10.73l5.47-5.21,23.1,20.73-4.58,6c-12.46,16.31-10.55,39.19,4.45,53.23l5.84,5.47-20.79,23.17Z"/>
+      <path fill="#c6ff00" d="M249.4,95.16v186.3h-79.76v-152.34c-3.45-3.45-5.38-5.38-8.82-8.82H8.44V40.55h186.34c21.33,21.33,33.29,33.29,54.62,54.62Z"/>
+    </svg>
+    <span class="nav-name" style="font-family:'Inter',sans-serif;font-weight:600;font-size:17px;letter-spacing:0.01em;color:#eeffcb">Mokee</span>
+  </a>
+  <div class="nav-right">
+    <select id="chainSelect" onchange="onChainChange(this.value)">
+      <option value="0x38">BNB Chain</option>
+      <option value="0x2105">Base</option>
+      <option value="0x1">Ethereum</option>
+      <option value="0x89">Polygon</option>
+      <option value="0xa4b1">Arbitrum</option>
+      <option value="0xa">Optimism</option>
+      <option value="0xaa36a7">Sepolia</option>
+    </select>
+    <div id="walletPill"></div>
+    <button id="navConnectBtn" onclick="navConnectClick()">Connect Wallet</button>
+  </div>
+</nav>
+
+<!-- GLOBAL NOTIFICATION -->
+<div class="notif" id="notifGlobal"></div>
+
+<main>
+
+  <!-- ══════════════════════════════════
+       WHO SCREEN
+  ══════════════════════════════════ -->
+  <div id="whoScreen">
+    <div class="who-tag"><span class="who-tag-dot"></span>Live on 6 chains</div>
+    <h1 class="who-headline">Your crypto.<br><span class="mint">Fail-safe. Forever.</span></h1>
+    <p class="who-sub">If something goes wrong — lost access, inactivity, or worse — your assets reach the right people. Automatically.</p>
+    <div class="who-cards">
+      <div class="who-card" onclick="chooseRole('owner')">
+        <span class="wc-icon">🔐</span>
+        <h3>Activate my fail-safe</h3>
+        <p>Set up a plan. Your assets reach the right people if something goes wrong.</p>
+      </div>
+      <div class="who-card" onclick="chooseRole('heir')">
+        <span class="wc-icon">💰</span>
+        <h3>Claim backed-up assets</h3>
+        <p>Someone set up a fail-safe for you. Connect to check and claim your share.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       CONNECT SCREEN
+  ══════════════════════════════════ -->
+  <div id="connectWall" style="display:none">
+    <div class="notif" id="connectNotif"></div>
+    <span class="connect-icon" id="connectIcon">🔐</span>
+    <h2 class="connect-h" id="connectTitle">Connect Your Wallet</h2>
+    <p class="connect-sub" id="connectDesc">Connect your wallet to activate your crypto fail-safe.</p>
+    <div class="wallet-list" id="walletChooser">
+      <div class="wallet-opt" id="wopt-metamask" onclick="connectWith('metamask')">
+        <svg width="32" height="32" viewBox="0 0 318 318" fill="none" aria-hidden="true"><path d="M274.1 35.5l-99.5 73.9L193 80.1z" fill="#E2761B" stroke="#E2761B" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 35.5l98.7 74.6-17.5-30z" fill="#E4761B" stroke="#E4761B" stroke-linecap="round" stroke-linejoin="round"/><path d="M238.3 206.8l-26.5 40.6 56.7 15.6 16.3-55.3zM33.5 207.7L49.7 263l56.7-15.6-26.5-40.6z" fill="#E4761B" stroke="#E4761B" stroke-linecap="round" stroke-linejoin="round"/><path d="M103.6 138.2l-15.8 23.9 56.3 2.5-2-60.5zM214.4 138.2l-39.3-34.9-2.5 61.3 56.2-2.5zM106.4 247.4l33.8-16.5-29.2-22.8zM177.9 230.9l33.9 16.5-4.7-39.3z" fill="#E4761B" stroke="#E4761B" stroke-linecap="round" stroke-linejoin="round"/><path d="M211.8 247.4l-33.9-16.5 2.7 22.1-.3 9.3zM106.4 247.4l31.5 14.9-.2-9.3 2.6-22.1z" fill="#D7C1B3" stroke="#D7C1B3" stroke-linecap="round" stroke-linejoin="round"/><path d="M138.8 193.5l-28.2-8.3 19.9-9.1zM179.3 193.5l8.3-17.4 20 9.1z" fill="#233447" stroke="#233447" stroke-linecap="round" stroke-linejoin="round"/><path d="M106.4 247.4l4.8-40.6-31.3.9zM207 206.8l4.8 40.6 26.5-39.7zM232 162.1l-56.2 2.5 5.2 28.9 8.3-17.4 20 9.1zM110.6 185.2l20-9.1 8.2 17.4 5.3-28.9-56.3-2.5z" fill="#CD6116" stroke="#CD6116" stroke-linecap="round" stroke-linejoin="round"/><path d="M87.8 162.1l23.6 46-.8-22.9zM207.5 185.2l-1 22.9 23.7-46zM144.1 164.6l-5.3 28.9 6.6 34.1 1.5-44.9zM174 164.6l-2.7 18 1.2 45 6.7-34.1z" fill="#E4751F" stroke="#E4751F" stroke-linecap="round" stroke-linejoin="round"/><path d="M179.3 193.5l-6.7 34.1 4.8 3.3 29.2-22.8 1-22.9zM110.6 185.2l.8 22.9 29.2 22.8 4.8-3.3-6.6-34.1z" fill="#F6851B" stroke="#F6851B" stroke-linecap="round" stroke-linejoin="round"/><path d="M179.6 262.3l.3-9.3-2.5-2.2h-37.7l-2.4 2.2.2 9.3-31.5-14.9 11 9 22.3 15.5h38.3l22.4-15.5 11-9z" fill="#C0AD9E" stroke="#C0AD9E" stroke-linecap="round" stroke-linejoin="round"/><path d="M177.9 230.9l-4.8-3.3h-27.9l-4.8 3.3-2.6 22.1 2.4-2.2h37.7l2.5 2.2z" fill="#161616" stroke="#161616" stroke-linecap="round" stroke-linejoin="round"/><path d="M278.3 114.2l8.5-40.8-12.8-38-96.3 71.4 37 31.3 52.3 15.3 11.6-13.5-5-3.6 8-7.3-6.2-4.8 8-6zM31.3 73.4l8.5 40.8-5.4 4 8 6-6.1 4.8 8 7.3-5 3.6 11.5 13.5 52.3-15.3 37-31.3L44 35.5z" fill="#763D16" stroke="#763D16" stroke-linecap="round" stroke-linejoin="round"/><path d="M267 153.4l-52.3-15.3 15.9 23.9-23.7 46 31.2-.4h46.5zM103.6 138.2L51.3 153.4 34 207.7h46.4l31.1.4-23.6-46zM174.7 164.6l3.3-57.8 15.2-41.1h-67.5l15 41.1 3.5 57.8 1.2 18.2.1 44.8h27.9l.2-44.8z" fill="#F6851B" stroke="#F6851B" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="wallet-info">
+          <div class="wallet-name">MetaMask</div>
+          <div class="wallet-sub" id="mm-status">Popular choice</div>
+        </div>
+        <span class="wallet-arrow">→</span>
+      </div>
+      <div class="wallet-opt" id="wopt-trust" onclick="connectWith('trust')">
+        <svg width="32" height="32" viewBox="0 0 362 362" fill="none" aria-hidden="true"><rect width="362" height="362" rx="72" fill="#3375BB"/><path d="M181 51l108 48.2v78.4c0 62.4-46.1 120.8-108 133.4C119.1 298.4 73 240 73 177.6V99.2L181 51z" fill="white"/><path d="M181 95l72 32.1v52.3c0 41.6-30.7 80.5-72 88.9-41.3-8.4-72-47.3-72-88.9v-52.3L181 95z" fill="#3375BB"/></svg>
+        <div class="wallet-info">
+          <div class="wallet-name">Trust Wallet</div>
+          <div class="wallet-sub">Mobile-first wallet</div>
+        </div>
+        <span class="wallet-arrow">→</span>
+      </div>
+      <div class="wallet-opt" id="wopt-coinbase" onclick="connectWith('coinbase')">
+        <svg width="32" height="32" viewBox="0 0 1024 1024" fill="none" aria-hidden="true"><rect width="1024" height="1024" rx="180" fill="#0052FF"/><path d="M512 128C299.3 128 128 299.3 128 512s171.3 384 384 384 384-171.3 384-384S724.7 128 512 128zm0 659.7c-152.6 0-275.7-123.1-275.7-275.7S359.4 236.3 512 236.3 787.7 359.4 787.7 512 664.6 787.7 512 787.7z" fill="white"/><path d="M448 384h128c17.7 0 32 14.3 32 32v192c0 17.7-14.3 32-32 32H448c-17.7 0-32-14.3-32-32V416c0-17.7 14.3-32 32-32z" fill="white"/></svg>
+        <div class="wallet-info">
+          <div class="wallet-name">Coinbase Wallet</div>
+          <div class="wallet-sub">Easy for beginners</div>
+        </div>
+        <span class="wallet-arrow">→</span>
+      </div>
+      <div class="wallet-opt" id="wopt-walletconnect" onclick="connectWith('walletconnect')">
+        <svg width="32" height="32" viewBox="0 0 512 512" fill="none" aria-hidden="true"><rect width="512" height="512" rx="100" fill="#3B99FC"/><path d="M169.2 198.2c47.9-46.9 125.7-46.9 173.6 0l5.8 5.6c2.4 2.3 2.4 6.1 0 8.5l-19.7 19.3c-1.2 1.2-3.1 1.2-4.3 0l-7.9-7.8c-33.4-32.7-87.6-32.7-121 0l-8.5 8.3c-1.2 1.2-3.1 1.2-4.3 0l-19.7-19.3c-2.4-2.3-2.4-6.1 0-8.5l5.9-5.7 .1-.4zm214.5 40l17.5 17.2c2.4 2.3 2.4 6.1 0 8.5L307 357.1c-2.4 2.3-6.2 2.3-8.5 0l-68.5-67.1c-.6-.6-1.6-.6-2.2 0l-68.5 67.1c-2.4 2.3-6.2 2.3-8.5 0l-94.1-92.2c-2.4-2.3-2.4-6.1 0-8.5l17.5-17.2c2.4-2.3 6.2-2.3 8.5 0l68.5 67.1c.6.6 1.6.6 2.2 0l68.5-67.1c2.4-2.3 6.2-2.3 8.5 0l68.5 67.1c.6.6 1.6.6 2.2 0l68.5-67.1c2.4-2.3 6.2-2.3 8.6 0z" fill="white"/></svg>
+        <div class="wallet-info">
+          <div class="wallet-name">Other Wallet</div>
+          <div class="wallet-sub">Scan QR code to connect</div>
+        </div>
+        <span class="wallet-arrow">→</span>
+      </div>
+    </div>
+    <div style="text-align:center"><span class="back-link" onclick="goBack()">← Go back</span></div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       OWNER APP
+  ══════════════════════════════════ -->
+  <div id="ownerApp" style="display:none">
+
+    <!-- Status bar -->
+    <div id="statusBar">
+      <div class="status-grid">
+        <div class="stat">
+          <div class="label">Your Wallet</div>
+          <div class="value mint" id="walletAddr">—</div>
+        </div>
+        <div class="stat">
+          <div class="label">Vault Balance</div>
+          <div class="value" id="vaultBal">—</div>
+        </div>
+        <div class="stat">
+          <div class="label">Status</div>
+          <div class="value" id="planStatus">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" onclick="showOwnerTab('setup')" id="otab-setup">Setup</button>
+      <button class="tab" onclick="showOwnerTab('vault')" id="otab-vault">Vault</button>
+      <button class="tab" onclick="showOwnerTab('checkin')" id="otab-checkin">Check In</button>
+      <button class="tab" onclick="showOwnerTab('plan')" id="otab-plan">My Plan</button>
+    </div>
+
+    <!-- Owner notifications -->
+    <div class="notif" id="ownerNotif"></div>
+
+    <!-- ── SETUP TAB ── -->
+    <div id="otab-setup-content">
+      <div class="info-box">
+        <strong>How it works:</strong> Choose your recipients and an inactivity period. If you don't check in within that time, MOKEE automatically sends your crypto to them. You can update or cancel anytime.
+      </div>
+      <div class="card">
+        <div class="card-title">Activate My Fail-Safe Plan</div>
+        <div class="card-sub">Takes 2 minutes. Works forever.</div>
+        <div class="fld">
+          <label>If I don't check in for...</label>
+          <select id="thresholdDays" onchange="updateThresholdHint(this.value)">
+            <option value="test1min">⚡ 1 Minute — Test it first</option>
+            <option value="7">7 days</option>
+            <option value="30">1 month</option>
+            <option value="90">3 months</option>
+            <option value="180">6 months</option>
+            <option value="365" selected>1 year — Recommended</option>
+            <option value="730">2 years</option>
+            <option value="1825">5 years — Maximum</option>
+            <option value="custom">✏️ Custom time...</option>
+          </select>
+          <div id="customThresholdBox" style="display:none;margin-top:10px">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div class="fld" style="margin-bottom:0">
+                <label>Number</label>
+                <input type="number" id="customThresholdNum" placeholder="e.g. 18" min="1" oninput="updateCustomThreshold()">
+              </div>
+              <div class="fld" style="margin-bottom:0">
+                <label>Unit</label>
+                <select id="customThresholdUnit" onchange="updateCustomThreshold()">
+                  <option value="days">Days</option>
+                  <option value="months">Months</option>
+                  <option value="years">Years</option>
+                </select>
+              </div>
+            </div>
+            <div id="customThresholdDisplay" style="font-size:12px;color:var(--mint);margin-top:8px;text-align:center"></div>
+          </div>
+          <div class="hint" id="thresholdHint">...the fail-safe triggers and your recipients can claim. You can always check in to reset the timer.</div>
+          <div id="testModeNote" style="display:none" class="testmode-note">
+            ⚡ <strong>Test mode:</strong> Save your plan, add a tiny amount (e.g. 0.001 <span id="testCurrency">BNB</span>), wait 1 minute without checking in, then switch to your recipient's wallet and claim.
+          </div>
+        </div>
+        <div class="fld">
+          <label>Who receives my crypto if the fail-safe triggers?</label>
+          <div class="hint" style="margin-bottom:10px">Enter their wallet addresses. Percentages must add up to 100%.</div>
+          <div id="heirRows"></div>
+          <button class="add-heir-btn" onclick="addHeirRow()">+ Add another person</button>
+          <div class="share-total bad" id="shareTotal">Percentages must add up to 100%</div>
+        </div>
+        <div class="fld" style="margin-top:6px">
+          <label>Referral Code <span style="color:var(--b3);font-size:9px;letter-spacing:.1em">(OPTIONAL)</span></label>
+          <input type="text" id="referralCode" placeholder="e.g. MOKEE-JOHN" style="text-transform:uppercase;letter-spacing:.08em">
+          <div class="hint">If someone referred you to MOKEE, enter their code here.</div>
+        </div>
+        <button class="btn btn-gold" id="setupBtn" onclick="registerInheritance()">Activate My Fail-Safe Plan</button>
+      </div>
+    </div>
+
+    <!-- ── VAULT TAB ── -->
+    <div id="otab-vault-content" style="display:none">
+      <div class="info-box"><strong>Your Vault:</strong> The crypto covered by your fail-safe. Add or remove anytime.</div>
+      <div class="card">
+        <div class="card-title">Add Crypto to Vault</div>
+        <div class="card-sub">This is what your recipients receive if the fail-safe triggers</div>
+        <div class="fld">
+          <label>Amount (<span id="depositSymbol">BNB</span>)</label>
+          <input type="number" id="depositAmt" placeholder="e.g. 0.5" step="0.001" min="0.001">
+          <div class="hint">A 1% protocol fee applies on deposit. You can withdraw anytime.</div>
+        </div>
+        <button class="btn btn-gold" id="depositBtn" onclick="doDeposit()">Add to Vault</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Withdraw</div>
+        <div class="card-sub">Take crypto out — your plan stays active</div>
+        <div class="fld">
+          <label>Amount (<span id="withdrawSymbol">BNB</span>)</label>
+          <input type="number" id="withdrawAmt" placeholder="e.g. 0.1" step="0.001" min="0.001">
+        </div>
+        <button class="btn btn-ghost" id="withdrawBtn" onclick="doWithdraw()">Withdraw</button>
+      </div>
+    </div>
+
+    <!-- ── CHECK IN TAB ── -->
+    <div id="otab-checkin-content" style="display:none">
+      <div id="urgencyBanner">
+        <div style="font-size:20px;margin-bottom:6px">🚨</div>
+        <div style="font-weight:700;color:var(--red);font-size:15px;margin-bottom:4px">Check in now — time is almost up!</div>
+        <div style="font-size:13px;color:var(--b2)">Your fail-safe countdown is nearly finished.</div>
+      </div>
+      <div class="card">
+        <div class="checkin-hero">
+          <!-- Countdown ring -->
+          <div class="countdown-ring">
+            <svg viewBox="0 0 160 160" fill="none" aria-hidden="true">
+              <!-- Track -->
+              <circle cx="80" cy="80" r="66" stroke="rgba(239,255,204,0.06)" stroke-width="5"/>
+              <!-- Progress arc — JS updates stroke-dasharray -->
+              <circle id="countdownArc" cx="80" cy="80" r="66" stroke="#C8FF00" stroke-width="4"
+                fill="none" stroke-dasharray="414 0" stroke-dashoffset="103"
+                stroke-linecap="round" transform="rotate(-90 80 80)"
+                style="transition:stroke-dasharray 1s linear,stroke .5s">
+              </circle>
+            </svg>
+            <div class="countdown-num">
+              <div class="countdown-val" id="countdownDays">—</div>
+              <div class="countdown-unit" id="countdownUnit"></div>
+            </div>
+          </div>
+          <div class="countdown-label">Time until fail-safe triggers</div>
+          <button class="btn btn-green" id="checkinBtn" onclick="doCheckIn()" style="max-width:280px">✓ I'm here — Reset my fail-safe</button>
+        </div>
+        <div class="hint" style="text-align:center;padding-bottom:4px">Checking in resets your fail-safe countdown to full.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Emergency: Cancel Transfer</div>
+        <div class="card-sub">If the fail-safe triggered by mistake — you have 2 minutes to cancel</div>
+        <button class="btn btn-red" onclick="cancelTransfer()">Cancel Transfer</button>
+      </div>
+    </div>
+
+    <!-- ── MY PLAN TAB ── -->
+    <div id="otab-plan-content" style="display:none">
+      <div id="noPlan" class="card" style="text-align:center;padding:40px">
+        <div style="font-size:36px;margin-bottom:12px">📋</div>
+        <div style="font-size:18px;font-weight:700;margin-bottom:8px">No Plan Yet</div>
+        <div style="font-size:13px;color:var(--b2)">Go to Setup to activate your fail-safe.</div>
+        <button class="btn btn-gold" style="max-width:200px;margin:20px auto 0" onclick="showOwnerTab('setup')">Set Up Now</button>
+      </div>
+      <div id="planDetails" style="display:none">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+            <div class="card-title" style="margin-bottom:0">My Fail-Safe Plan</div>
+            <span class="badge badge-active" id="planBadge">Active</span>
+          </div>
+          <table class="plan-table">
+            <tr><td>Inactivity period</td><td id="planThreshold">—</td></tr>
+            <tr><td>Plan version</td><td id="planVersion">—</td></tr>
+            <tr><td>Last check-in</td><td id="planLastCheckin">—</td></tr>
+            <tr><td>Time remaining</td><td id="planDaysLeft">—</td></tr>
+            <tr><td>Vault balance</td><td class="mint" id="planVaultBal">—</td></tr>
+            <tr><td>Transfer status</td><td id="planTriggered">—</td></tr>
+          </table>
+          <div class="section-divider"></div>
+          <span class="plan-meta-label">Who receives my crypto</span>
+          <div id="heirList"></div>
+        </div>
+
+        <div id="selfTriggerCard" style="display:none" class="warn-box" style="text-align:center">
+          <div style="font-size:24px;margin-bottom:8px">⏰</div>
+          <div style="font-size:16px;font-weight:700;color:var(--amber);margin-bottom:6px">Your fail-safe period is up</div>
+          <div style="font-size:13px;color:var(--b2);margin-bottom:14px;line-height:1.65">You can trigger the fail-safe yourself. Your recipients will have a 2-minute security window.</div>
+          <button class="btn btn-gold" onclick="ownerSelfTrigger()" style="max-width:260px;margin:0 auto">⚡ Trigger My Fail-Safe</button>
+        </div>
+
+        <div class="two-col">
+          <button class="btn btn-ghost" onclick="loadPlan()">↻ Refresh</button>
+          <button class="btn btn-red" onclick="deactivatePlan()">Deactivate Plan</button>
+        </div>
+        <button class="btn btn-red" onclick="emergencyDeactivatePlan()" style="margin-top:4px;opacity:.6;font-size:12px">⚠️ Emergency Deactivate (skips tokens)</button>
+        <button class="btn btn-ghost" onclick="shareMyPlan()" style="margin-top:4px">📤 Share Plan With Recipients</button>
+        <a href="https://mokee.app/protected" target="_blank" class="btn btn-gold" style="margin-top:4px;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px">🛡️ Generate Your Protected Card</a>
+      </div>
+    </div>
+
+  </div><!-- /ownerApp -->
+
+  <!-- ══════════════════════════════════
+       HEIR APP
+  ══════════════════════════════════ -->
+  <div id="heirApp" style="display:none">
+    <div id="heirStatusBar">
+      <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--b3);margin-bottom:4px">Connected as</div>
+      <div style="font-size:14px;font-weight:700;color:var(--green)" id="heirWalletAddr">—</div>
+    </div>
+    <div class="notif" id="heirNotif"></div>
+    <div class="card">
+      <div class="card-title">Check My Claim</div>
+      <div class="card-sub">Enter the wallet address of the person who set up a fail-safe for you</div>
+      <div class="fld">
+        <label>Fail-safe owner's wallet address</label>
+        <input type="text" id="heirOwnerInput" placeholder="0x..." oninput="clearHeirStatus()">
+      </div>
+      <button class="btn btn-ghost" onclick="checkHeirStatus()">Check Status</button>
+    </div>
+
+    <div id="heirStatusResult" style="display:none">
+      <!-- Not ready -->
+      <div id="heirNotReady" class="result-card" style="display:none">
+        <span class="rc-icon">⏳</span>
+        <div class="rc-title">Not Ready Yet</div>
+        <div class="rc-body" id="heirNotReadyMsg">The owner is still active. Nothing to claim yet.</div>
+      </div>
+      <!-- Ready to trigger -->
+      <div id="heirReadyToTrigger" class="result-card" style="display:none">
+        <span class="rc-icon">⚡</span>
+        <div class="rc-title">Ready to Trigger</div>
+        <div class="rc-body">The owner has been inactive long enough. Trigger the fail-safe — there'll be a 2-minute security window for the owner to respond before you can claim.</div>
+        <button class="btn btn-gold" id="triggerBtn" onclick="doTrigger()" style="max-width:280px;margin:0 auto">Trigger the Fail-Safe</button>
+      </div>
+      <!-- Challenge wait -->
+      <div id="heirChallengeWait" class="result-card" style="display:none">
+        <span class="rc-icon">🕐</span>
+        <div class="rc-title">Fail-Safe Triggered</div>
+        <div class="rc-body">Waiting for the 2-minute security window to pass.</div>
+        <div class="challenge-secs" id="challengeCountdown">—</div>
+        <div class="challenge-sub">seconds remaining</div>
+      </div>
+      <!-- Can claim -->
+      <div id="heirCanClaim" class="result-card" style="display:none">
+        <span class="rc-icon">🎉</span>
+        <div class="rc-title">Ready to Claim</div>
+        <div class="rc-body">The security window has passed. Your crypto is ready to transfer.</div>
+        <span class="rc-amount" id="heirAmountDisplay">—</span>
+        <button class="btn btn-green" id="claimBtn" onclick="doClaim()" style="max-width:280px;margin:0 auto">✓ Claim My Crypto</button>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:24px">
+      <span class="back-link" onclick="goBack()">← I'm setting up my own fail-safe</span>
+    </div>
+  </div><!-- /heirApp -->
+
+</main>
+
+<footer><p>MOKEE — The Fail-Safe Layer for Crypto — mokee.app</p></footer>
+
+<script>
+// MOKEE APP v11 — V11 Contract ABI
+console.log("MOKEE v11 loaded");
+// ─── CONTRACT CONFIG ─────────────────────────────────────────────────────────
+var CONTRACTS = {
+  "0x38":     "0x95c2aE48Bd760d330b8D76DbE554F44b0D642021",
+  "0x2105":   "0x8A55a880C8C54952996b28129dDf94919a143A44",
+  "0x1":      "0xcFFFE014D093d6131A1F1D321C8A1fDcdd92de73",
+  "0x89":     "0xc041F30510a7524541aBF364E104f211ebaD5E8b",
+  "0xa4b1":   "0xc041F30510a7524541aBF364E104f211ebaD5E8b",
+  "0xa":      "0x2B343FE5d93B92939Ebf26EDBe7f248f5e029695",
+  "0xaa36a7": "0x7312478D09E4A8A824408eCa24710615aA2f865B",
+};
+var CHAIN_RPCS = {
+  "0x38":     ["https://bsc-dataseed1.binance.org","https://bsc-dataseed2.binance.org","https://bsc-dataseed3.binance.org","https://rpc.ankr.com/bsc"],
+  "0x2105":   ["https://mainnet.base.org","https://base.llamarpc.com","https://rpc.ankr.com/base"],
+  "0xaa36a7": ["https://rpc.sepolia.org","https://sepolia.infura.io/v3/9aa3d95b3bc440fa88ea12eaa4456161"],
+  "0x89":     ["https://polygon-rpc.com","https://rpc.ankr.com/polygon","https://polygon.llamarpc.com"],
+  "0xa4b1":   ["https://arb1.arbitrum.io/rpc","https://rpc.ankr.com/arbitrum","https://arbitrum.llamarpc.com"],
+  "0xa":      ["https://mainnet.optimism.io","https://rpc.ankr.com/optimism","https://optimism.llamarpc.com"],
+  "0x1":      ["https://cloudflare-eth.com","https://rpc.ankr.com/eth","https://eth.llamarpc.com"],
+};
+async function getReadProvider(chainHex){
+  var rpcs=CHAIN_RPCS[chainHex]||CHAIN_RPCS["0x38"];
+  for(var i=0;i<rpcs.length;i++){
+    try{var p=new ethers.JsonRpcProvider(rpcs[i]);await p.getBlockNumber();return p;}
+    catch(e){console.warn("RPC failed:",rpcs[i]);}
+  }
+  return null;
+}
+async function safeContractCall(contract,chainHex,contractAddress,method,args){
+  try{return await contract[method](...args);}
+  catch(e){
+    if(e.code==="BAD_DATA"||e.message?.includes("BAD_DATA")||e.message?.includes("could not decode")){
+      try{
+        var fp=await getReadProvider(chainHex);
+        if(fp){var rc=new ethers.Contract(contractAddress,ABI,fp);return await rc[method](...args);}
+      }catch(e2){console.error("Fallback failed:",e2.message);}
+    }
+    throw e;
+  }
+}
+var CHAIN_META={
+  "0x38":    {name:"BNB Smart Chain",symbol:"BNB",  rpc:"https://bsc-dataseed.binance.org",explorer:"https://bscscan.com"},
+  "0x2105":  {name:"Base Network",   symbol:"ETH",  rpc:"https://mainnet.base.org",        explorer:"https://basescan.org"},
+  "0xaa36a7":{name:"Sepolia Testnet",symbol:"ETH",  rpc:"https://rpc.sepolia.org",         explorer:"https://sepolia.etherscan.io"},
+  "0x89":    {name:"Polygon",        symbol:"MATIC", rpc:"https://polygon-rpc.com",         explorer:"https://polygonscan.com"},
+  "0xa4b1":  {name:"Arbitrum One",   symbol:"ETH",  rpc:"https://arb1.arbitrum.io/rpc",    explorer:"https://arbiscan.io"},
+  "0xa":     {name:"OP Mainnet",     symbol:"ETH",  rpc:"https://mainnet.optimism.io",     explorer:"https://optimistic.etherscan.io"},
+  "0x1":     {name:"Ethereum",       symbol:"ETH",  rpc:"https://cloudflare-eth.com",      explorer:"https://etherscan.io"},
+};
+var ABI=[
+  "function registerInheritance(address[],uint256[],uint256) external",
+  "function deposit() external payable",
+  "function withdraw(uint256) external",
+  "function depositToken(address,uint256) external",
+  "function withdrawToken(address,uint256) external",
+  "function checkIn() external",
+  "function freezePlan(bool) external",
+  "function triggerInheritance(address) external",
+  "function cancelTransfer() external",
+  "function claimInheritance(address) external",
+  "function claimToken(address,address) external",
+  "function deactivatePlan() external",
+  "function emergencyDeactivatePlan() external",
+  "function rescueOrphanedTokens(address,address) external",
+  "function proposeFeeChange(uint256) external",
+  "function confirmFeeChange() external",
+  "function cancelFeeChange() external",
+  "function getPlan(address) external view returns (bool,uint256,uint256,uint256,uint256,uint256,bool,uint256,bool,uint256,uint256)",
+  "function getHeirs(address) external view returns (address[],uint256[],bool[])",
+  "function getTokens(address) external view returns (address[],uint256[])",
+  "function getStats() external view returns (uint256,uint256,uint256)",
+  "function isInactive(address) external view returns (bool)",
+  "function timeUntilTrigger(address) external view returns (uint256)",
+  "function challengeTimeRemaining(address) external view returns (uint256)",
+  "function isEligibleToClaimNative(address,address) external view returns (bool)",
+  "function isEligibleToClaimToken(address,address,address) external view returns (bool)",
+  "function hasHeirClaimedToken(address,address,address) external view returns (bool)",
+  "function getTriggeredTokenSnapshot(address,address) external view returns (uint256)",
+];
+var CHAIN_SYMBOLS={"0x38":"BNB","0x2105":"ETH","0xaa36a7":"ETH","0x89":"MATIC","0xa4b1":"ETH","0xa":"ETH","0x1":"ETH"};
+var provider,signer,contract,userAddress;
+var currentChainHex="0x38";
+var CONTRACT_ADDRESS=CONTRACTS[currentChainHex];
+var userRole=null;
+var heirChallengeInterval=null;
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function goHome(e){
+  if(e)e.preventDefault();
+  if(!userAddress){
+    document.getElementById("whoScreen").style.display="flex";
+    document.getElementById("connectWall").style.display="none";
+    document.getElementById("ownerApp").style.display="none";
+    document.getElementById("heirApp").style.display="none";
+    document.getElementById("statusBar").style.display="none";
+    userRole=null;
+  }
+}
+function onChainChange(hex){
+  var sym=CHAIN_SYMBOLS[hex]||"ETH";
+  var el=document.getElementById("testCurrency");if(el)el.textContent=sym;
+  switchChain(hex);
+}
+// ─── ROLE SELECTION ──────────────────────────────────────────────────────────
+function chooseRole(role){
+  userRole=role;
+  document.getElementById("whoScreen").style.display="none";
+  if(role==="heir"){
+    document.getElementById("connectIcon").textContent="💰";
+    document.getElementById("connectTitle").textContent="Connect Your Wallet";
+    document.getElementById("connectDesc").textContent="Connect the wallet that was registered as a recipient.";
+  }else{
+    document.getElementById("connectIcon").textContent="🔐";
+    document.getElementById("connectTitle").textContent="Connect Your Wallet";
+    document.getElementById("connectDesc").textContent="Connect your wallet to protect your crypto.";
+  }
+  document.getElementById("connectWall").style.display="block";
+  detectWallets();
+}
+function detectWallets(){
+  var eth=window.ethereum;
+  var isMobile=/iPhone|iPad|Android/i.test(navigator.userAgent);
+  var mmSub=document.getElementById("mm-status");
+  var isMMDetected=eth&&(eth.isMetaMask||(eth.providers&&eth.providers.some(function(p){return p.isMetaMask;})));
+  if(isMMDetected){mmSub.innerHTML='<span class="wallet-detected">✓ Detected</span>';}
+  else if(isMobile&&!eth){mmSub.textContent="Tap to open MetaMask app";}
+  var twSub=document.getElementById("wopt-trust").querySelector(".wallet-sub");
+  var isTWDetected=eth&&(eth.isTrust||eth.isTrustWallet||window.trustwallet);
+  if(isTWDetected){twSub.innerHTML='<span class="wallet-detected">✓ Detected</span>';}
+  var wcOpt=document.getElementById("wopt-walletconnect");
+  if(!isMobile)wcOpt.style.display="none";
+}
+function goBack(){
+  document.getElementById("connectWall").style.display="none";
+  document.getElementById("ownerApp").style.display="none";
+  document.getElementById("heirApp").style.display="none";
+  document.getElementById("statusBar").style.display="none";
+  document.getElementById("whoScreen").style.display="flex";
+  userRole=null;
+}
+// ─── WALLET CONNECT ──────────────────────────────────────────────────────────
+function navConnectClick(){
+  if(userAddress)return;
+  if(!userRole){
+    userRole="owner";
+    document.getElementById("connectIcon").textContent="🔐";
+    document.getElementById("connectTitle").textContent="Connect Your Wallet";
+    document.getElementById("connectDesc").textContent="Connect your wallet to get started.";
+  }
+  document.getElementById("whoScreen").style.display="none";
+  document.getElementById("connectWall").style.display="block";
+  detectWallets();
+}
+async function connectWith(walletType){
+  var eth=window.ethereum;
+  var isMobile=/iPhone|iPad|Android/i.test(navigator.userAgent);
+  var notif=document.getElementById("connectNotif");
+  function showError(msg){if(notif){notif.className="notif error";notif.textContent=msg;notif.style.display="block";}}
+  if(walletType==="metamask"){
+    if(!eth){
+      if(isMobile){window.location.href="https://metamask.app.link/dapp/"+window.location.host+window.location.pathname;return;}
+      window.open("https://metamask.io/download/","_blank");return;
+    }
+    if(isMobile)await new Promise(function(r){setTimeout(r,500)});
+    await doConnect(window.ethereum);return;
+  }
+  if(walletType==="trust"){
+    if(!eth){
+      if(isMobile){window.location.href="https://link.trustwallet.com/open_url?coin_id=20000714&url="+encodeURIComponent(window.location.href);return;}
+      window.open("https://trustwallet.com/download","_blank");return;
+    }
+    if(isMobile)await new Promise(function(r){setTimeout(r,500)});
+    await doConnect(window.ethereum);return;
+  }
+  if(walletType==="coinbase"){
+    if(!eth){
+      if(isMobile){window.location.href="https://go.cb-w.com/dapp?cb_url="+encodeURIComponent(window.location.href);return;}
+      window.open("https://www.coinbase.com/wallet/downloads","_blank");return;
+    }
+    await doConnect(eth);return;
+  }
+  if(!eth){showError("Open this page inside your wallet app browser to connect.");return;}
+  await doConnect(eth);
+}
+async function doConnect(ethProvider){
+  var navBtn=document.getElementById("navConnectBtn");
+  var notif=document.getElementById("connectNotif");
+  if(navBtn){navBtn.disabled=true;navBtn.innerHTML='<span class="spin"></span>';}
+  if(notif){notif.style.display="none";}
+  try{
+    var accounts=await ethProvider.request({method:"eth_requestAccounts"});
+    if(!accounts||!accounts[0])throw new Error("No account returned");
+    userAddress=accounts[0];
+    provider=new ethers.BrowserProvider(ethProvider);
+    signer=await provider.getSigner();
+    var network=await provider.getNetwork();
+    var chainIdNum=Number(network.chainId);
+    var chainHex="0x"+chainIdNum.toString(16);
+    if(!CONTRACTS[chainHex]){
+      if(navBtn){navBtn.disabled=false;navBtn.textContent="Connect Wallet";}
+      if(notif){notif.className="notif error";notif.textContent="Please switch to BNB Chain, Base, Ethereum, Polygon, Arbitrum, or Optimism.";notif.style.display="block";}
+      try{
+        await ethProvider.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x38"}]});
+        var network2=await provider.getNetwork();
+        chainIdNum=Number(network2.chainId);
+        chainHex="0x"+chainIdNum.toString(16);
+      }catch(switchErr){throw new Error("Please switch to BNB Chain in your wallet and try again.");}
+    }
+    currentChainHex=chainHex;
+    CONTRACT_ADDRESS=CONTRACTS[chainHex];
+    contract=new ethers.Contract(CONTRACT_ADDRESS,ABI,signer);
+    var sel=document.getElementById("chainSelect");
+    if(sel){sel.value=chainHex;sel.style.display="block";}
+    if(navBtn)navBtn.style.display="none";
+    var pill=document.getElementById("walletPill");
+    if(pill){pill.textContent=userAddress.slice(0,6)+"..."+userAddress.slice(-4);pill.style.display="block";}
+    var sym=CHAIN_SYMBOLS[chainHex]||"ETH";
+    var tc=document.getElementById("testCurrency");if(tc)tc.textContent=sym;
+    var ds=document.getElementById("depositSymbol");if(ds)ds.textContent=sym;
+    var ws=document.getElementById("withdrawSymbol");if(ws)ws.textContent=sym;
+    document.getElementById("connectWall").style.display="none";
+    if(userRole==="heir"){showHeirApp();}
+    else{userRole="owner";showOwnerApp();}
+    try{
+      ethProvider.on("accountsChanged",function(a){if(a&&a.length)location.reload();});
+      ethProvider.on("chainChanged",function(){location.reload();});
+    }catch(e){}
+  }catch(e){
+    if(navBtn){navBtn.disabled=false;navBtn.textContent="Connect Wallet";}
+    var msg=(e.code===4001||e.code==="ACTION_REJECTED")?"Connection cancelled.":"Could not connect: "+(e.message||"Unknown error");
+    if(msg.indexOf("INVALID_ARGUMENT")===-1&&msg.indexOf("value=null")===-1){
+      if(notif){notif.className="notif error";notif.textContent=msg;notif.style.display="block";}
+    }
+    console.error("doConnect:",e);
+  }
+}
+function connectWallet(){navConnectClick();}
+async function switchChain(chainHex){
+  if(!window.ethereum)return;
+  var meta=CHAIN_META[chainHex];
+  if(!meta)return;
+  try{await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:chainHex}]});}
+  catch(err){
+    if(err.code===4902){
+      try{
+        await window.ethereum.request({method:"wallet_addEthereumChain",params:[{
+          chainId:chainHex,chainName:meta.name,
+          nativeCurrency:{name:meta.symbol,symbol:meta.symbol,decimals:18},
+          rpcUrls:[meta.rpc],blockExplorerUrls:[meta.explorer]
+        }]});
+      }catch(e){showNotif("ownerNotif","error","Could not add network. Please add it manually.");}
+    }
+  }
+}
+// ─── OWNER APP ───────────────────────────────────────────────────────────────
+function showOwnerApp(){
+  document.getElementById("whoScreen").style.display="none";
+  document.getElementById("connectWall").style.display="none";
+  document.getElementById("heirApp").style.display="none";
+  document.getElementById("statusBar").style.display="block";
+  document.getElementById("ownerApp").style.display="block";
+  var wa=document.getElementById("walletAddr");if(wa)wa.textContent=userAddress.slice(0,6)+"..."+userAddress.slice(-4);
+  if(document.getElementById("heirRows").children.length===0)addHeirRow();
+  loadPlan();
+  showOwnerTab("setup");
+}
+function showOwnerTab(name){
+  ["setup","vault","checkin","plan"].forEach(function(t){
+    document.getElementById("otab-"+t+"-content").style.display=t===name?"block":"none";
+    document.getElementById("otab-"+t).classList.toggle("active",t===name);
+  });
+  if(name==="plan")loadPlan();
+  if(name==="checkin")loadCheckinData();
+}
+var heirRowCount=0;
+function addHeirRow(){
+  heirRowCount++;
+  var id=heirRowCount;
+  var div=document.createElement("div");
+  div.className="heir-row";
+  div.id="heir-"+id;
+  div.innerHTML='<input type="text" placeholder="Wallet address (0x...)" class="heir-addr-input" oninput="updateShareTotal()">'
+    +'<div class="pct-wrap"><div class="pct-label">%</div><input type="number" placeholder="100" min="1" max="100" class="heir-share-input" style="text-align:center;width:100%;background:var(--d1);border:1px solid var(--e2);border-radius:10px;padding:10px 6px;font-size:13px;color:var(--iv);outline:none;font-family:Inter,sans-serif" oninput="updateShareTotal()"></div>'
+    +'<button class="rem-btn" onclick="removeHeir('+id+')">✕</button>';
+  document.getElementById("heirRows").appendChild(div);
+  updateShareTotal();
+}
+function removeHeir(id){var el=document.getElementById("heir-"+id);if(el)el.remove();updateShareTotal();}
+function updateShareTotal(){
+  var total=0;
+  document.querySelectorAll(".heir-share-input").forEach(function(i){total+=parseInt(i.value||0);});
+  var el=document.getElementById("shareTotal");
+  if(total===100){el.textContent="✓ Looks good — adds up to 100%";el.className="share-total ok";}
+  else{el.textContent="Percentages add up to "+total+"% — must be exactly 100%";el.className="share-total bad";}
+}
+async function registerInheritance(){
+  if(!contract){showNotif("ownerNotif","error","Connect your wallet first");return;}
+  var addrInputs=document.querySelectorAll(".heir-addr-input");
+  var shareInputs=document.querySelectorAll(".heir-share-input");
+  var addrs=[],shares=[],total=0;
+  for(var i=0;i<addrInputs.length;i++){
+    var addr=addrInputs[i].value.trim();
+    var share=parseInt(shareInputs[i].value||0);
+    if(!addr||!ethers.isAddress(addr)){showNotif("ownerNotif","error","Check the wallet address for person #"+(i+1));return;}
+    if(share<=0){showNotif("ownerNotif","error","Enter a percentage for person #"+(i+1));return;}
+    addrs.push(addr);shares.push(share*100);total+=share;
+  }
+  if(!addrs.length){showNotif("ownerNotif","error","Add at least one person");return;}
+  if(total!==100){showNotif("ownerNotif","error","Percentages must add up to exactly 100%");return;}
+  var thresholdMinutes=getThresholdMinutes();
+  if(!thresholdMinutes||thresholdMinutes<=0){showNotif("ownerNotif","error","Please enter a valid time period.");setBtnLoading("setupBtn",false,"Activate My Fail-Safe Plan");return;}
+  if(thresholdMinutes>1825*24*60){showNotif("ownerNotif","error","Maximum is 5 years.");setBtnLoading("setupBtn",false,"Activate My Fail-Safe Plan");return;}
+  try{
+    setBtnLoading("setupBtn",true,"Saving...");
+    showNotif("ownerNotif","loading","Please confirm in your wallet...");
+    var tx=await contract.registerInheritance(addrs,shares,thresholdMinutes);
+    showNotif("ownerNotif","info","Saving your plan...");
+    var receipt=await tx.wait();
+    if(receipt.status===0){showNotif("ownerNotif","error","Transaction failed. Please try again.");return;}
+    showNotif("ownerNotif","success","✓ Plan saved! Now add crypto to your vault.");
+    var refCode=document.getElementById("referralCode").value.trim().toUpperCase();
+    if(refCode){localStorage.setItem("mokee_referral_code",refCode);localStorage.setItem("mokee_referral_wallet",userAddress);localStorage.setItem("mokee_referral_date",new Date().toLocaleDateString("en-GB"));}
+    await loadPlan();
+    setupCheckInReminder();
+    showOwnerTab("vault");
+    showProtectedCardCTA();
+  }catch(e){showNotif("ownerNotif","error","Could not save: "+(e.reason||e.message));console.error(e);}
+  finally{setBtnLoading("setupBtn",false,"Activate My Fail-Safe Plan");}
+}
+async function doDeposit(){
+  if(!contract){showNotif("ownerNotif","error","Connect wallet first");return;}
+  var amt=parseFloat(document.getElementById("depositAmt").value);
+  if(!amt||amt<=0){showNotif("ownerNotif","error","Enter an amount");return;}
+  try{
+    setBtnLoading("depositBtn",true,"Adding...");
+    showNotif("ownerNotif","loading","Confirm in your wallet...");
+    var tx=await contract.deposit({value:ethers.parseEther(amt.toString())});
+    showNotif("ownerNotif","info","Processing...");
+    var r=await tx.wait();
+    if(r.status===0){showNotif("ownerNotif","error","Transaction failed. Please try again.");return;}
+    showNotif("ownerNotif","success","✓ "+amt+" "+(CHAIN_SYMBOLS[currentChainHex]||"ETH")+" added to vault!");
+    await loadPlan();
+  }catch(e){showNotif("ownerNotif","error","Failed: "+(e.reason||e.message));}
+  finally{setBtnLoading("depositBtn",false,"Add to Vault");}
+}
+async function doWithdraw(){
+  if(!contract){showNotif("ownerNotif","error","Connect wallet first");return;}
+  var amt=parseFloat(document.getElementById("withdrawAmt").value);
+  if(!amt||amt<=0){showNotif("ownerNotif","error","Enter an amount");return;}
+  try{
+    setBtnLoading("withdrawBtn",true,"Withdrawing...");
+    showNotif("ownerNotif","loading","Confirm in your wallet...");
+    var tx=await contract.withdraw(ethers.parseEther(amt.toString()));
+    await tx.wait();
+    showNotif("ownerNotif","success","✓ Withdrawn successfully.");
+    await loadPlan();
+  }catch(e){showNotif("ownerNotif","error","Failed: "+(e.reason||e.message));}
+  finally{setBtnLoading("withdrawBtn",false,"Withdraw");}
+}
+async function doCheckIn(){
+  if(!contract){showNotif("ownerNotif","error","Connect wallet first");return;}
+  try{
+    setBtnLoading("checkinBtn",true,"Checking in...");
+    showNotif("ownerNotif","loading","Confirm in your wallet...");
+    var tx=await contract.checkIn();
+    await tx.wait();
+    showNotif("ownerNotif","success","✓ Checked in! Fail-safe timer has been reset.");
+    await loadCheckinData();
+    setupCheckInReminder();
+  }catch(e){showNotif("ownerNotif","error","Failed: "+(e.reason||e.message));}
+  finally{setBtnLoading("checkinBtn",false,"✓ I'm here — Reset my fail-safe");}
+}
+async function cancelTransfer(){
+  if(!contract)return;
+  if(!confirm("Are you sure you want to cancel the transfer?"))return;
+  try{
+    showNotif("ownerNotif","loading","Confirm in your wallet...");
+    var tx=await contract.cancelTransfer();
+    await tx.wait();
+    showNotif("ownerNotif","success","✓ Transfer cancelled. Plan is active again.");
+    await loadPlan();
+  }catch(e){showNotif("ownerNotif","error","Failed: "+(e.reason||e.message));}
+}
+async function deactivatePlan(){
+  if(!contract)return;
+  if(!confirm("This will deactivate your plan and refund your vault balance. Are you sure?"))return;
+  try{
+    showNotif("ownerNotif","loading","Confirm in your wallet...");
+    var tx=await contract.deactivatePlan();
+    await tx.wait();
+    showNotif("ownerNotif","success","Plan deactivated. "+(CHAIN_SYMBOLS[currentChainHex]||"ETH")+" has been refunded.");
+    await loadPlan();
+  }catch(e){showNotif("ownerNotif","error","Failed: "+(e.reason||e.message));}
+}
+async function emergencyDeactivatePlan(){
+  if(!contract)return;
+  if(!confirm("⚠️ Emergency Deactivate\n\nSkips token transfers and only refunds your native balance.\n\nUse ONLY if normal Deactivate fails.\n\nContinue?"))return;
+  try{
+    showNotif("ownerNotif","loading","Confirm in your wallet...");
+    var tx=await contract.emergencyDeactivatePlan();
+    await tx.wait();
+    showNotif("ownerNotif","success","Emergency deactivation complete.");
+    await loadPlan();
+  }catch(e){showNotif("ownerNotif","error","Failed: "+(e.reason||e.message));}
+}
+// V11 getPlan index map:
+// [0]active [1]nativeBalance [2]triggeredNativeBalance
+// [3]inactivityThresholdMinutes [4]lastCheckIn [5]triggeredAt
+// [6]triggered [7]heirCount [8]frozen [9]planVersion [10]triggeredChallengePeriod
+async function loadPlan(){
+  if(!contract||!userAddress)return;
+  try{
+    var plan=await safeContractCall(contract,currentChainHex,CONTRACT_ADDRESS,"getPlan",[userAddress]);
+    var active=plan[0],nativeBal=plan[1],threshMins=Number(plan[3]),lastCheckin=Number(plan[4]);
+    var triggeredAt=Number(plan[5]),triggered=plan[6],frozen=plan[8],planVer=Number(plan[9]);
+    var ethBal=parseFloat(ethers.formatEther(nativeBal)).toFixed(4);
+    document.getElementById("vaultBal").textContent=ethBal+" "+(CHAIN_SYMBOLS[currentChainHex]||"ETH");
+    if(!active){
+      document.getElementById("planStatus").textContent="No Plan";
+      document.getElementById("planStatus").style.color="var(--b3)";
+      document.getElementById("noPlan").style.display="block";
+      document.getElementById("planDetails").style.display="none";
+      return;
+    }
+    var secsLeft=0;
+    try{secsLeft=Number(await contract.timeUntilTrigger(userAddress));}catch(e){}
+    var challengeLeft=0;
+    if(triggered){try{challengeLeft=Number(await contract.challengeTimeRemaining(userAddress));}catch(e){}}
+    var sym=CHAIN_SYMBOLS[currentChainHex]||"ETH";
+    var isReady=!triggered&&secsLeft<=0;
+    document.getElementById("planStatus").textContent=triggered?"⚡ Triggered":isReady?"⏰ Time's Up":"Active";
+    document.getElementById("planStatus").style.color=triggered?"var(--red)":isReady?"var(--amber)":"var(--green)";
+    document.getElementById("noPlan").style.display="none";
+    document.getElementById("planDetails").style.display="block";
+    document.getElementById("planThreshold").textContent=fmtMins(threshMins);
+    var planVerEl=document.getElementById("planVersion");if(planVerEl)planVerEl.textContent="v"+planVer;
+    document.getElementById("planLastCheckin").textContent=new Date(lastCheckin*1000).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
+    document.getElementById("planDaysLeft").textContent=triggered?"—":isReady?"Ready to trigger":fmtTime(secsLeft);
+    document.getElementById("planVaultBal").textContent=ethBal+" "+sym;
+    document.getElementById("planTriggered").textContent=triggered
+      ?(challengeLeft>0?"Transfer started — "+fmtTime(challengeLeft)+" security remaining":"Ready for recipients to claim")
+      :isReady?"Time up — awaiting trigger":"Safe — not triggered";
+    document.getElementById("planTriggered").style.color=triggered?"var(--red)":isReady?"var(--amber)":"var(--green)";
+    var selfTriggerCard=document.getElementById("selfTriggerCard");
+    if(selfTriggerCard)selfTriggerCard.style.display=isReady?"block":"none";
+    var badge=document.getElementById("planBadge");
+    badge.textContent=triggered?"Triggered":"Active";
+    badge.className="badge "+(triggered?"badge-triggered":"badge-active");
+    var heirs=await contract.getHeirs(userAddress);
+    var heirList=document.getElementById("heirList");
+    heirList.innerHTML="";
+    var allClaimed=heirs[0].length>0;
+    for(var i=0;i<heirs[0].length;i++){
+      var pct=(Number(heirs[1][i])/100).toFixed(0);
+      var claimedNative=heirs[2][i];
+      var claimedBadge=claimedNative?' <span style="color:var(--green);font-size:10px;font-weight:700;margin-left:4px">✓ Claimed</span>':'';
+      if(!claimedNative)allClaimed=false;
+      heirList.innerHTML+='<div class="heir-item"><span class="addr">'+shortAddr(heirs[0][i])+claimedBadge+'</span><span class="pct">'+pct+'%</span></div>';
+    }
+    if(allClaimed&&heirs[0].length>0){
+      document.getElementById("planTriggered").textContent="All recipients have claimed";
+      document.getElementById("planTriggered").style.color="var(--green)";
+      document.getElementById("planStatus").textContent="Completed";
+      document.getElementById("planStatus").style.color="var(--green)";
+    }
+  }catch(e){console.error("loadPlan:",e);}
+}
+async function loadCheckinData(){
+  if(!contract||!userAddress)return;
+  try{
+    var plan=await safeContractCall(contract,currentChainHex,CONTRACT_ADDRESS,"getPlan",[userAddress]);
+    var active=plan[0],threshMins=Number(plan[3]),triggered=plan[6];
+    if(!active){document.getElementById("countdownDays").textContent="No Plan";return;}
+    if(triggered){
+      document.getElementById("countdownDays").textContent="⚡";
+      if(liveCountdownInterval)clearInterval(liveCountdownInterval);
+      return;
+    }
+    var secsLeft=0;
+    try{secsLeft=Number(await contract.timeUntilTrigger(userAddress));}catch(e){}
+    var threshSecs=threshMins*60;
+    startLiveCountdown(secsLeft,threshSecs);
+    var urgency=document.getElementById("urgencyBanner");
+    if(urgency&&threshSecs>0){urgency.style.display=(secsLeft/threshSecs<0.2&&secsLeft>0)?"block":"none";}
+  }catch(e){console.error("loadCheckinData:",e);}
+}
+// ─── HEIR APP ────────────────────────────────────────────────────────────────
+function showHeirApp(){
+  document.getElementById("whoScreen").style.display="none";
+  document.getElementById("connectWall").style.display="none";
+  document.getElementById("ownerApp").style.display="none";
+  document.getElementById("statusBar").style.display="none";
+  document.getElementById("heirApp").style.display="block";
+  var hw=document.getElementById("heirWalletAddr");
+  if(hw)hw.textContent=userAddress.slice(0,6)+"..."+userAddress.slice(-4);
+}
+function clearHeirStatus(){document.getElementById("heirStatusResult").style.display="none";}
+async function checkHeirStatus(){
+  var ownerAddr=document.getElementById("heirOwnerInput").value.trim();
+  if(!ownerAddr||!ethers.isAddress(ownerAddr)){showNotif("heirNotif","error","Please enter a valid wallet address");return;}
+  showNotif("heirNotif","loading","Checking...");
+  try{
+    var plan=await safeContractCall(contract,currentChainHex,CONTRACT_ADDRESS,"getPlan",[ownerAddr]);
+    var active=plan[0],nativeBal=plan[1],triggered=plan[6];
+    var ethBal=parseFloat(ethers.formatEther(nativeBal)).toFixed(4);
+    document.getElementById("heirStatusResult").style.display="block";
+    ["heirNotReady","heirReadyToTrigger","heirChallengeWait","heirCanClaim"].forEach(function(id){
+      document.getElementById(id).style.display="none";
+    });
+    if(!active){
+      document.getElementById("heirNotReady").style.display="block";
+      document.getElementById("heirNotReadyMsg").textContent="No fail-safe plan found for that address. Double-check the address.";
+      showNotif("heirNotif","error","No plan found.");return;
+    }
+    var inactive=false;
+    try{inactive=await safeContractCall(contract,currentChainHex,CONTRACT_ADDRESS,"isInactive",[ownerAddr]);}catch(e){}
+    if(!inactive){
+      try{
+        var secsLeft2=Number(await safeContractCall(contract,currentChainHex,CONTRACT_ADDRESS,"timeUntilTrigger",[ownerAddr]));
+        if(secsLeft2===0&&active)inactive=true;
+      }catch(e){}
+    }
+    if(triggered){
+      var challengeLeft=0;
+      try{challengeLeft=Number(await safeContractCall(contract,currentChainHex,CONTRACT_ADDRESS,"challengeTimeRemaining",[ownerAddr]));}catch(e){}
+      if(challengeLeft>0){
+        document.getElementById("heirChallengeWait").style.display="block";
+        startChallengeCountdown(ownerAddr,challengeLeft);
+      }else{
+        var eligible=false;
+        try{eligible=await safeContractCall(contract,currentChainHex,CONTRACT_ADDRESS,"isEligibleToClaimNative",[ownerAddr,userAddress]);}catch(e){}
+        var heirShare=ethBal;
+        try{
+          var heirs=await contract.getHeirs(ownerAddr);
+          for(var hi=0;hi<heirs[0].length;hi++){
+            if(heirs[0][hi].toLowerCase()===userAddress.toLowerCase()){
+              var sharePct=Number(heirs[1][hi]);
+              var shareWei=(BigInt(nativeBal)*BigInt(sharePct))/BigInt(10000);
+              heirShare=parseFloat(ethers.formatEther(shareWei)).toFixed(4);break;
+            }
+          }
+        }catch(e){console.warn("Could not calc share:",e);}
+        document.getElementById("heirAmountDisplay").textContent=heirShare+" "+(CHAIN_SYMBOLS[currentChainHex]||"ETH");
+        document.getElementById("heirCanClaim").style.display="block";
+      }
+    }else if(inactive){
+      document.getElementById("heirReadyToTrigger").style.display="block";
+    }else{
+      var secsLeft=0;
+      try{secsLeft=Number(await contract.timeUntilTrigger(ownerAddr));}catch(e){}
+      document.getElementById("heirNotReady").style.display="block";
+      document.getElementById("heirNotReadyMsg").textContent="The owner is still active. You can check again in "+fmtTime(secsLeft)+".";
+    }
+    showNotif("heirNotif","success","Status loaded.");
+    setTimeout(function(){document.getElementById("heirNotif").style.display="none";},2000);
+    startHeirAutoPoll(ownerAddr);
+  }catch(e){showNotif("heirNotif","error","Error: "+(e.reason||e.message));console.error(e);}
+}
+function startChallengeCountdown(ownerAddr,secsLeft){
+  if(heirChallengeInterval)clearInterval(heirChallengeInterval);
+  var remaining=secsLeft;
+  document.getElementById("challengeCountdown").textContent=remaining;
+  heirChallengeInterval=setInterval(function(){
+    remaining--;
+    document.getElementById("challengeCountdown").textContent=Math.max(0,remaining);
+    if(remaining<=0){clearInterval(heirChallengeInterval);setTimeout(function(){checkHeirStatus();},10000);}
+  },1000);
+}
+async function doTrigger(){
+  var ownerAddr=document.getElementById("heirOwnerInput").value.trim();
+  if(!ownerAddr||!ethers.isAddress(ownerAddr)){showNotif("heirNotif","error","Enter the owner address first");return;}
+  try{
+    setBtnLoading("triggerBtn",true,"Starting transfer...");
+    showNotif("heirNotif","loading","Confirm in your wallet...");
+    var tx=await contract.triggerInheritance(ownerAddr);
+    await tx.wait();
+    showNotif("heirNotif","info","Transfer started. 2-minute security window begins now.");
+    await checkHeirStatus();
+  }catch(e){showNotif("heirNotif","error","Failed: "+(e.reason||e.message));}
+  finally{setBtnLoading("triggerBtn",false,"Trigger the Fail-Safe");}
+}
+async function doClaim(){
+  var ownerAddr=document.getElementById("heirOwnerInput").value.trim();
+  if(!ownerAddr||!ethers.isAddress(ownerAddr)){showNotif("heirNotif","error","Enter the owner address first");return;}
+  try{
+    setBtnLoading("claimBtn",true,"Collecting...");
+    showNotif("heirNotif","loading","Confirm in your wallet...");
+    var tx=await contract.claimInheritance(ownerAddr);
+    await tx.wait();
+    showNotif("heirNotif","success","🎉 Claimed! "+(CHAIN_SYMBOLS[currentChainHex]||"ETH")+" sent to your wallet.");
+    document.getElementById("heirCanClaim").style.display="none";
+    document.getElementById("heirStatusResult").style.display="none";
+  }catch(e){
+    var errMsg=e.reason||e.message||"Unknown error";
+    if(errMsg.includes("Challenge period not over")){showNotif("heirNotif","error","Security period not over yet. Please wait.");}
+    else if(errMsg.includes("Not an heir")){showNotif("heirNotif","error","This wallet is not registered as a recipient.");}
+    else if(errMsg.includes("already claimed")){showNotif("heirNotif","error","Already claimed.");}
+    else{showNotif("heirNotif","error","Failed: "+errMsg);}
+  }
+  finally{setBtnLoading("claimBtn",false,"✓ Claim My Crypto");}
+}
+// ─── THRESHOLD ───────────────────────────────────────────────────────────────
+function updateCustomThreshold(){
+  var num=parseInt(document.getElementById("customThresholdNum").value||0);
+  var unit=document.getElementById("customThresholdUnit").value;
+  var display=document.getElementById("customThresholdDisplay");
+  if(!num||num<=0){display.textContent="";return;}
+  var days=unit==="days"?num:unit==="months"?num*30:num*365;
+  if(days>1825){display.textContent="⚠️ Maximum is 5 years";display.style.color="var(--red)";}
+  else{display.textContent="✓ "+num+" "+unit+" selected";display.style.color="var(--green)";}
+}
+function getThresholdMinutes(){
+  var val=document.getElementById("thresholdDays").value;
+  if(val==="test1min")return 1;
+  if(val==="custom"){
+    var num=parseInt(document.getElementById("customThresholdNum").value||0);
+    var unit=document.getElementById("customThresholdUnit").value;
+    if(!num||num<=0)return null;
+    var days=unit==="days"?num:unit==="months"?num*30:num*365;
+    return Math.round(days*24*60);
+  }
+  return Math.round(parseFloat(val)*24*60);
+}
+function updateThresholdHint(val){
+  var hint=document.getElementById("thresholdHint");
+  var note=document.getElementById("testModeNote");
+  var customBox=document.getElementById("customThresholdBox");
+  if(customBox)customBox.style.display=val==="custom"?"block":"none";
+  if(val==="test1min"){
+    hint.textContent="After 1 minute of inactivity, your heir can claim. Perfect for testing.";
+    note.style.display="block";
+    var sym=CHAIN_SYMBOLS[currentChainHex]||"ETH";
+    var tc=document.getElementById("testCurrency");if(tc)tc.textContent=sym;
+  }else{
+    note.style.display="none";
+    var labels={"7":"7 days","30":"1 month","90":"3 months","180":"6 months","365":"1 year","730":"2 years","1825":"5 years"};
+    hint.textContent="After "+(labels[val]||val+" days")+" of no check-ins, your fail-safe triggers automatically.";
+  }
+}
+// ─── OWNER SELF-TRIGGER ──────────────────────────────────────────────────────
+async function ownerSelfTrigger(){
+  if(!contract)return;
+  var confirmed=confirm("⚠️ You are about to TRIGGER the fail-safe transfer to your recipients.\n\n• Your recipients can claim after the 2-minute security window\n• You have 2 minutes to cancel if this was a mistake\n\nAre you absolutely sure?");
+  if(!confirmed)return;
+  var confirmed2=confirm("Last check: Once confirmed, the fail-safe will transfer your crypto to your recipients unless you cancel within 2 minutes.\n\nContinue?");
+  if(!confirmed2)return;
+  try{
+    showNotif("ownerNotif","loading","Confirm in your wallet...");
+    var tx=await contract.triggerInheritance(userAddress);
+    await tx.wait();
+    showNotif("ownerNotif","success","⚡ Transfer started. You have 2 minutes to cancel if needed.");
+    await loadPlan();showOwnerTab("plan");
+  }catch(e){showNotif("ownerNotif","error","Failed: "+(e.reason||e.message));}
+}
+// ─── REMINDER ────────────────────────────────────────────────────────────────
+async function setupCheckInReminder(){
+  if(!contract||!userAddress)return;
+  try{
+    var plan=await contract.getPlan(userAddress);
+    if(!plan[0]||plan[6])return;
+    var secsLeft=0;try{secsLeft=Number(await contract.timeUntilTrigger(userAddress));}catch(e){}
+    if(secsLeft<=0)return;
+    if("Notification" in window&&Notification.permission==="default")Notification.requestPermission();
+    var remindAt=Date.now()+(secsLeft*0.8*1000);
+    localStorage.setItem("mokee_remind_at",remindAt.toString());
+    localStorage.setItem("mokee_remind_addr",userAddress);
+    checkReminder();
+  }catch(e){}
+}
+function checkReminder(){
+  var remindAt=parseInt(localStorage.getItem("mokee_remind_at")||"0");
+  var addr=localStorage.getItem("mokee_remind_addr");
+  if(!remindAt||!addr)return;
+  var msLeft=remindAt-Date.now();
+  if(msLeft<=0){fireReminder();return;}
+  setTimeout(checkReminder,Math.min(msLeft,30*60*1000));
+}
+function fireReminder(){
+  localStorage.removeItem("mokee_remind_at");
+  if("Notification" in window&&Notification.permission==="granted"){
+    new Notification("MOKEE — Reset your fail-safe!",{body:"Your fail-safe timer is getting close. Open MOKEE and check in.",icon:"https://mokee.app/icon.png"});
+  }
+  var banner=document.createElement("div");
+  banner.style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--mint);color:var(--f);padding:14px 24px;border-radius:12px;font-weight:700;font-size:14px;z-index:999;box-shadow:0 8px 32px rgba(0,0,0,.4);cursor:pointer;font-family:'Inter',sans-serif";
+  banner.innerHTML="⚠️ MOKEE reminder: Check in soon!";
+  banner.onclick=function(){banner.remove();if(userRole==="owner")showOwnerTab("checkin");};
+  document.body.appendChild(banner);
+  setTimeout(function(){if(banner.parentNode)banner.remove();},15000);
+}
+setTimeout(checkReminder,2000);
+function showProtectedCardCTA(){
+  var e=document.getElementById("protectedCardCTA");if(e)e.remove();
+  var c=document.createElement("a");
+  c.id="protectedCardCTA";c.href="https://mokee.app/protected";c.target="_blank";
+  c.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;margin-bottom:12px;background:var(--ms);border:1px solid var(--mb);border-radius:14px;text-decoration:none;cursor:pointer";
+  c.innerHTML='<div style="display:flex;align-items:center;gap:12px"><span style="font-size:20px">🛡️</span><div><div style="font-size:14px;font-weight:700;color:var(--iv);margin-bottom:2px">Fail-Safe Activated</div><div style="font-size:12px;color:var(--mint)">Generate your Protected card →</div></div></div>';
+  var n=document.getElementById("ownerNotif");
+  if(n&&n.parentNode)n.parentNode.insertBefore(c,n);
+}
+// ─── SHARE PLAN ──────────────────────────────────────────────────────────────
+function shareMyPlan(){
+  var chainNames={"0x38":"BNB Smart Chain","0x2105":"Base Network","0xaa36a7":"Sepolia Testnet","0x89":"Polygon","0xa4b1":"Arbitrum One","0xa":"OP Mainnet","0x1":"Ethereum"};
+  var chain=chainNames[currentChainHex]||"Blockchain";
+  var msg="MOKEE Fail-Safe Plan\n\nI have set up a crypto fail-safe for you on MOKEE.\n\nSteps to claim:\n1. Go to app.mokee.app\n2. Tap Claim backed-up assets\n3. Connect your wallet\n4. Enter my wallet address: "+userAddress+"\n5. Follow the instructions\n\nNetwork: "+chain+"\n\nSent via mokee.app";
+  if(navigator.share){navigator.share({title:"My MOKEE Fail-Safe Plan",text:msg}).catch(function(){});}
+  else{navigator.clipboard.writeText(msg).then(function(){showNotif("ownerNotif","success","Plan details copied! Send this to your recipients.");}).catch(function(){prompt("Copy this and send to your heirs:",msg);});}
+}
+// ─── LIVE COUNTDOWN ──────────────────────────────────────────────────────────
+var liveCountdownInterval=null;
+var liveSecsRemaining=0;
+var liveThresholdSecs=0;
+var RING_CIRCUMFERENCE=2*Math.PI*66; // r=66
+
+function startLiveCountdown(secsLeft,threshSecs){
+  if(liveCountdownInterval)clearInterval(liveCountdownInterval);
+  liveSecsRemaining=secsLeft;
+  liveThresholdSecs=threshSecs;
+  updateCountdownDisplay();
+  liveCountdownInterval=setInterval(function(){
+    liveSecsRemaining--;
+    if(liveSecsRemaining<=0){
+      liveSecsRemaining=0;
+      clearInterval(liveCountdownInterval);
+      loadPlan();loadCheckinData();
+    }
+    updateCountdownDisplay();
+    var urgency=document.getElementById("urgencyBanner");
+    if(urgency&&liveThresholdSecs>0){
+      var pctLeft=liveSecsRemaining/liveThresholdSecs;
+      urgency.style.display=(pctLeft<0.2&&liveSecsRemaining>0)?"block":"none";
+    }
+  },1000);
+}
+function updateCountdownDisplay(){
+  var valEl=document.getElementById("countdownDays");
+  var unitEl=document.getElementById("countdownUnit");
+  var arc=document.getElementById("countdownArc");
+  if(!valEl)return;
+  if(liveSecsRemaining<=0){
+    valEl.textContent="0";
+    if(unitEl)unitEl.textContent="days";
+    valEl.style.color="var(--amber)";
+    if(arc)arc.style.stroke="var(--amber)";
+    if(arc)arc.setAttribute("stroke-dasharray","0 "+RING_CIRCUMFERENCE);
+    return;
+  }
+  // Display value
+  var isUrgent=liveThresholdSecs>0&&liveSecsRemaining/liveThresholdSecs<0.2;
+  valEl.style.color=isUrgent?"var(--red)":"var(--iv)";
+  if(arc)arc.style.stroke=isUrgent?"var(--red)":"var(--mint)";
+  if(liveSecsRemaining<60){
+    valEl.textContent=liveSecsRemaining;
+    if(unitEl)unitEl.textContent="secs";
+  }else if(liveSecsRemaining<3600){
+    valEl.textContent=Math.round(liveSecsRemaining/60);
+    if(unitEl)unitEl.textContent="mins";
+  }else if(liveSecsRemaining<86400){
+    valEl.textContent=Math.round(liveSecsRemaining/3600);
+    if(unitEl)unitEl.textContent="hours";
+  }else{
+    valEl.textContent=Math.round(liveSecsRemaining/86400);
+    if(unitEl)unitEl.textContent="days";
+  }
+  // Update ring
+  if(arc&&liveThresholdSecs>0){
+    var pct=Math.max(0,Math.min(1,liveSecsRemaining/liveThresholdSecs));
+    var filled=pct*RING_CIRCUMFERENCE;
+    arc.setAttribute("stroke-dasharray",filled+" "+(RING_CIRCUMFERENCE-filled));
+  }
+}
+// ─── HEIR AUTO-POLL ──────────────────────────────────────────────────────────
+var heirAutoPollInterval=null;
+function startHeirAutoPoll(ownerAddr){
+  if(heirAutoPollInterval)clearInterval(heirAutoPollInterval);
+  heirAutoPollInterval=setInterval(function(){
+    if(document.getElementById("heirApp").style.display!=="none")checkHeirStatus();
+    else clearInterval(heirAutoPollInterval);
+  },30000);
+}
+// ─── UTILITIES ───────────────────────────────────────────────────────────────
+function fmtTime(secs){
+  if(secs<=0)return"Ready";
+  if(secs<60)return secs+"s";
+  if(secs<3600)return Math.round(secs/60)+"m";
+  if(secs<86400)return Math.round(secs/3600)+"h";
+  return Math.round(secs/86400)+" days";
+}
+function fmtMins(mins){
+  if(mins<60)return mins+" min";
+  if(mins<1440)return Math.round(mins/60)+" hours";
+  return Math.round(mins/1440)+" days";
+}
+function shortAddr(addr){if(!addr)return"—";return addr.substring(0,6)+"..."+addr.substring(addr.length-4);}
+function showNotif(id,type,msg){
+  var el=document.getElementById(id);
+  if(!el||el.closest('[style*="display:none"]')||el.closest('[style*="display: none"]')){
+    el=document.getElementById("notifGlobal")||el;
+  }
+  if(!el)return;
+  el.className="notif "+type;
+  el.innerHTML=(type==="loading"?'<span class="spin"></span> ':"")+msg;
+  el.style.display="block";
+  if(type==="success"||type==="error")setTimeout(function(){el.style.display="none";},6000);
+}
+function setBtnLoading(id,loading,text){
+  var btn=document.getElementById(id);if(!btn)return;
+  btn.disabled=loading;
+  btn.innerHTML=loading?'<span class="spin"></span> '+text:text;
+}
+</script>
+</body>
+</html>
